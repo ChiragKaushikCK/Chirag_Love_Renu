@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For Renu</title>
+<meta name="claude:search" content="An animated love surprise. A sealed envelope opens into lights that spell words and form a heart, followed by love notes to tap through, a letter, fireworks, petals and music.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--ink:#fff3ea;--rose:#ff5c8a;--gold:#ffd18a;--wine:#3a0d2e}
+html,body{height:100%;margin:0;overflow:hidden;color:var(--ink);font-family:Lora,Georgia,serif;background:var(--wine)}
+body{background:radial-gradient(120% 90% at 50% 0,#4b1d63,var(--wine) 55%,#1c0620)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;box-sizing:border-box;text-align:center;opacity:0;visibility:hidden;transition:opacity 1s,visibility 1s}
+section.on{opacity:1;visibility:visible}
+h1,h2{font-family:'Great Vibes',cursive;font-weight:400;color:var(--gold);margin:0;font-size:clamp(2.6rem,13vw,4.4rem)}
+p{margin:0;line-height:1.7;max-width:30ch;font-size:clamp(1rem,4.4vw,1.2rem)}
+button{font:italic 1.05rem Lora,Georgia,serif;border:0;border-radius:40px;padding:14px 28px;background:var(--rose);color:#2a0820;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#env{position:relative;width:min(78vw,320px);aspect-ratio:3/2;padding:0;border-radius:10px;background:#f7d9c4;box-shadow:0 20px 60px #0008;transition:transform .9s}
+#env i{position:absolute;inset:0;background:#eec1ab;clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform .8s}
+#env b{position:absolute;left:50%;top:56%;translate:-50% -50%;width:66px;height:66px;border-radius:50%;background:#b3123f;color:var(--gold);font:2.4rem/66px 'Great Vibes',cursive}
+#env.go{transform:scale(1.08)}#env.go i{transform:rotateX(180deg)}
+#show{justify-content:flex-end;padding-bottom:12%}
+#card{width:min(84vw,340px);min-height:220px;display:flex;align-items:center;justify-content:center;padding:28px;box-sizing:border-box;border-radius:18px;background:var(--ink);color:#4a0f35;font-size:1.25rem;box-shadow:12px 12px 0 var(--rose)}
+#card.pop{animation:pop .6s}
+@keyframes pop{from{transform:rotate(-6deg) scale(.85);opacity:0}}
+#letter p{white-space:pre-line;min-height:14em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<section class="on" id="start"><h1>For my Renu</h1><button id="env" aria-label="Open the envelope"><i></i><b>R</b></button><p>Turn your sound on, then tap the envelope.</p></section>
+<section id="show"><p id="cap" aria-live="polite"></p></section>
+<section id="why"><h2>Why you, always</h2><div id="card" aria-live="polite"></div><button id="next">One more</button></section>
+<section id="letter"><h2>My dearest Renu</h2><p id="note"></p><button id="yes">Press and hold to say I love you too</button></section>
+<section id="end"><h1>Forever us</h1><p>Now come and give me a hug.
+Yours, Chirag</p><button id="again">See it again</button></section>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+let W,H,dots=[],sparks=[],petals=[],party=false,audio,loop,timers=[],n=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+for(let i=0;i<900;i++)dots.push({x:Math.random()*W,y:Math.random()*H,tx:Math.random()*W,ty:Math.random()*H,p:Math.random()*6});
+function aim(pts){dots.forEach((d,i)=>{const q=pts?pts[i%pts.length]:[Math.random()*W,Math.random()*H];d.tx=q[0];d.ty=q[1];d.z=q[2]})}
+function word(t){const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');
+let f=130;g.font=`bold ${f}px Georgia`;f=Math.min(f,f*W*.86/g.measureText(t).width);g.font=`bold ${f}px Georgia`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H*.38);
+const a=g.getImageData(0,0,o.width,o.height).data,pts=[];
+for(let y=0;y<o.height;y+=4)for(let i=0;i<o.width;i+=4)if(a[(y*o.width+i)*4+3]>128)pts.push([i,y]);
+return pts.sort(()=>Math.random()-.5)}
+function heart(){const s=Math.min(W/38,H/60);return dots.map((_,i)=>{const z=(Math.random()-.5)*s*9;const t=Math.random()*6.283,f=i%3?1:Math.sqrt(Math.random());return[W/2+16*Math.sin(t)**3*f*s,H*.38-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*f*s,z]})}
+function burst(a,b){const col=['#ff5c8a','#ffd18a','#c9a2ff','#fff3ea'][Math.random()*4|0];for(let i=0;i<60;i++){const t=i/60*6.283,v=1+Math.random()*3.5;sparks.push({x:a,y:b,vx:Math.cos(t)*v,vy:Math.sin(t)*v,l:1,col})}}
+function rnd(){burst(Math.random()*W,Math.random()*H*.6)}
+addEventListener('pointerdown',e=>burst(e.clientX,e.clientY));
+function draw(ms){x.clearRect(0,0,W,H);
+sky(ms);const a=Math.sin(ms/1100)*.9,beat=1+.09*Math.max(0,Math.sin(ms/190))**8;
+for(const d of dots){let tx=d.tx,ty=d.ty;if(d.z!==undefined){const dx=tx-W/2,k=1+(d.z*Math.cos(a)-dx*Math.sin(a))/900;tx=W/2+(dx*Math.cos(a)+d.z*Math.sin(a))*k*beat;ty=H*.38+(ty-H*.38)*k*beat}
+d.x+=(tx-d.x)*.08;d.y+=(ty-d.y)*.08;x.globalAlpha=.6+.4*Math.sin(ms/500+d.p);x.fillStyle=d.p<4?'#ff7da2':'#ffd18a';x.fillRect(d.x,d.y,2.4,2.4)}
+sparks=sparks.filter(s=>s.l>0);for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vy+=.04;s.l-=.014;x.globalAlpha=Math.max(s.l,0);x.fillStyle=s.col;x.fillRect(s.x,s.y,3,3)}
+if(party&&petals.length<70)petals.push({x:Math.random()*W,y:-20,r:5+Math.random()*7,p:Math.random()*6});
+petals=petals.filter(p=>p.y<H+20);for(const p of petals){p.y+=1+p.r/9;p.x+=Math.sin(ms/600+p.p);x.globalAlpha=.85;x.fillStyle='#ff5c8a';x.beginPath();x.ellipse(p.x,p.y,p.r,p.r*.6,ms/700+p.p,0,7);x.fill()}
+if(party&&Math.random()<.025)rnd();
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+const stars=Array.from({length:140},()=>[Math.random(),Math.random(),Math.random()*6]);let shoot=null,lamps=[];
+function sky(ms){x.fillStyle='#fff';for(const t of stars){x.globalAlpha=.15+.35*Math.abs(Math.sin(ms/900+t[2]));x.fillRect(t[0]*W,t[1]*H,1.6,1.6)}
+if(!shoot&&Math.random()<.008)shoot={x:Math.random()*W,y:Math.random()*H*.4,l:1};
+if(shoot){x.globalAlpha=shoot.l;x.strokeStyle='#ffe9c4';x.lineWidth=2;x.beginPath();x.moveTo(shoot.x,shoot.y);x.lineTo(shoot.x-70,shoot.y-32);x.stroke();shoot.x+=9;shoot.y+=4;shoot.l-=.02;if(shoot.l<=0)shoot=null}
+if(party&&lamps.length<16&&Math.random()<.04)lamps.push({x:Math.random()*W,y:H+40,r:9+Math.random()*12});
+lamps=lamps.filter(l=>l.y>-50);for(const l of lamps){l.y-=.5+l.r/28;const px=l.x+Math.sin(ms/900+l.r)*12;x.globalAlpha=.85;x.shadowColor='#ffb347';x.shadowBlur=25;x.fillStyle='#ffc46b';x.beginPath();x.roundRect(px-l.r*.7,l.y-l.r,l.r*1.4,l.r*1.9,l.r*.5);x.fill();x.shadowBlur=0}}
+addEventListener('pointermove',e=>{if(Math.random()<.3)sparks.push({x:e.clientX,y:e.clientY,vx:Math.random()-.5,vy:-1,l:1,col:'#ff7da2'})});
+function tone(f,at,len,vol){const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.001,at);g.gain.exponentialRampToValueAtTime(vol,at+.05);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g).connect(audio.destination);o.start(at);o.stop(at+len)}
+function music(){try{if(loop)return;audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume();
+const bars=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]];let k=0;
+const play=()=>{const t=audio.currentTime+.05,b=bars[k++%4];tone(b[0]/2,t,2.4,.08);[0,1,2,1,0,2].forEach((j,i)=>tone(b[j]*2,t+i*.4,1.1,.07))};play();loop=setInterval(play,2400)}catch(e){}}
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id))}
+const later=(f,t)=>timers.push(setTimeout(f,t));
+const why=['Your smile can fix my worst day.','With you, even an ordinary evening feels special.','You care for me in ways I never have to ask for.','You are my best friend and my favourite person.','Because you are Renu, and there is only one of you.'];
+function card(){const k=$('card');k.textContent=why[n];k.classList.remove('pop');void k.offsetWidth;k.classList.add('pop');$('next').textContent=n<why.length-1?'One more':'Read my letter';rnd()}
+$('env').onclick=()=>{music();$('env').classList.add('go');
+later(()=>{go('show');[['RENU','There is a name my heart knows'],['I LOVE','And something it wants to say'],['YOU','More every single day'],[null,'This heart is yours']].forEach((s,i)=>later(()=>{aim(s[0]?word(s[0]):heart());$('cap').textContent=s[1];rnd();rnd()},i*3600));
+later(()=>{aim();n=0;card();go('why')},15000)},1100)};
+$('next').onclick=()=>{if(++n<why.length)return card();go('letter');
+const t='Life became beautiful the day it had you in it.\nThank you for every cup of care, every laugh,\nand for standing beside me.\nI may not say it enough,\nbut you are my home.\nI love you.';let i=0;const q=setInterval(()=>{$('note').textContent=t.slice(0,++i);if(i>=t.length)clearInterval(q)},45);timers.push(q)};
+let hold=null;const Y=$('yes');
+const done=()=>{stop();go('end');party=true;aim(heart());for(let i=0;i<8;i++)later(rnd,i*180)};
+function stop(){clearTimeout(hold);hold=null;Y.style.background=''}
+function start(){if(hold)return;Y.style.transition='background 1.6s';Y.style.background='#ffd18a';hold=setTimeout(done,1600)}
+Y.onpointerdown=start;Y.onpointerup=Y.onpointerleave=Y.onpointercancel=stop;
+Y.onkeydown=e=>{if(e.key==='Enter')done()};Y.oncontextmenu=e=>e.preventDefault();Y.style.cssText='touch-action:none;user-select:none;-webkit-user-select:none';
+$('again').onclick=()=>{timers.forEach(clearTimeout);party=false;n=0;lamps=[];$('note').textContent='';$('env').classList.remove('go');aim();go('start')};
+</script>
+</body>
+</html>
